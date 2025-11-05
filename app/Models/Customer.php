@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-
+use App\Models\City;
 class Customer extends Model
 {
     protected $table ='customers';
@@ -18,4 +18,9 @@ class Customer extends Model
         "longitude",
         "Status"
     ];
+
+    public function city_name()
+    {
+        return $this->hasOne(City::class, 'id', 'City');
+    }
 }

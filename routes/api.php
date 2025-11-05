@@ -18,10 +18,16 @@ Route::middleware('auth:api')->group(function () {
     Route::get('getPermission', [UserController::class,"get_permission"]);
     Route::get('getCustomer', [CrmController::class,"customer_pg"]);
     Route::get('getCity', [CrmController::class,"city_index"]);
-    Route::get('getProduct', [CrmController::class,"product_index"]);
+    Route::get('getForms', [CrmController::class,"forms_index"]);
+    Route::get('getAssignedTask', [CrmController::class,"get_tasks"]);
+    Route::get('getTaskForm', [CrmController::class,"get_forms"]);
+    Route::post('saveform', [CrmController::class,"save_form"]);
     Route::get('getType', [CrmController::class,"activityty_index"]);
     Route::post('saveCustomer', [CrmController::class,"customer_save"]);
+    Route::post('updateCustomer', [CrmController::class,"customer_update"]);
+    Route::post('deleteCustomer', [CrmController::class,"customer_delete"]);
     Route::post('saveCity', [CrmController::class,"city_add"]);
     Route::post('saveProduct', [CrmController::class,"product_save"]);
     Route::post('saveType', [CrmController::class,"activityty_add"]);
+    Route::post('updateType', [CrmController::class,"activityty_update"]);
 });
