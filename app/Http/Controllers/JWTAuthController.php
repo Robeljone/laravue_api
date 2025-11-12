@@ -10,6 +10,7 @@ use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenExpiredException;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\TokenInvalidException;
 use PHPOpenSourceSaver\JWTAuth\Exceptions\JWTException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class JWTAuthController extends Controller
 {
@@ -18,32 +19,49 @@ class JWTAuthController extends Controller
         try
         {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'fname' => 'required|string|max:255',
             'email' => 'required|string|email|unique:users',
-            'password' => 'required|string|min:3|confirmed',
+            'pass' => 'required|string|min:8',
         ]);
 
         $user = User::create([
-            'name' => $validated['name'],
+            'name' => $validated['fname'],
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            'password' => Hash::make($validated['pass']),
         ]);
 
-        $token = JWTAuth::fromUser($user);
-
-        return response()->json(compact('user', 'token'));
+        return response()->json(['message'=>'Success'], 200, []);
         }
         catch(Exeption $e)
         {
-            Log::debug($e);
+            Log::debug($e->getMessage());
+            return response()->json(['message'=>$e->getMessage()], 500, []);
         }
 
+    }
+
+
+    public function update_user(Request $request)
+    {
+      try{
+        $validated = $request->validate([
+            'fname' => 'required|string|max:255',
+            'email' => ['required','email',Rule::unique('users', 'email')->ignore($request->id)]
+        ]);
+       User::query()->where('id',$request->id)->update([
+            'name' => $validated['fname'],
+            'email' => $validated['email'],
+            'status' => $request['status'],
+        ]);
+      }catch(Exception $e)
+      {
+        Log::debug($e->getMessage());
+      }
     }
 
     public function login(Request $request)
     {
         $password = Hash::make($request->password);
-        Log::debug($password);
         $credentials = $request->only('email', 'password');
         $user_id = User::query()->where('email','=', $request->email)->get();
         try {
@@ -66,7 +84,7 @@ class JWTAuthController extends Controller
 
     public function logout(Request $request)
     {
-        $token = JWTAuth::parseToken()->authenticate(); // Extract token from Authorization header
+        $token = JWTAuth::parseToken()->authenticate(); 
         if (!$token) {
             return response()->json(['error' => 'Token not provided'], 400);
         }

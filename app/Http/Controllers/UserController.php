@@ -30,10 +30,23 @@ class UserController extends Controller
         }
     }
 
-    public function save_role(Request $request)
+
+    
+    public function get_permission()
+    {
+        try{
+          $permission = Permission::query()->get();
+          return response()->json(compact('permission'));
+        }catch(Exception $e)
+        {
+            Log::debug($e);
+        }
+    }
+
+    public function save_permission(Request $request)
     {
        try{
-        $role = Role::create(['name' => $request->roleName]);
+        $role = Permission::create(['name' => $request->pname]);
         return response()->json(['error' => 'Saved Success'], 200);
        }catch(Execption $e)
        {
@@ -41,11 +54,10 @@ class UserController extends Controller
         return response()->json(['error' => 'Saved Failed'], 500);
        }
     }
-
-    public function save_permission(Request $request)
+    public function update_permission(Request $request)
     {
        try{
-        $role = Permission::create(['name' => $request->perName]);
+        $role = Permission::query()->where('id',$request->id)->update(['name' => $request->upname]);
         return response()->json(['error' => 'Saved Success'], 200);
        }catch(Execption $e)
        {
@@ -64,16 +76,34 @@ class UserController extends Controller
             Log::debug($e);
         }
     }
-    public function get_permission()
+
+    public function save_roles(Request $request)
     {
-        try{
-          $permission = Permission::query()->get();
-          return response()->json(compact('permission'));
-        }catch(Exception $e)
-        {
-            Log::debug($e);
-        }
+      try{
+       Role::query()->create([
+        'name'=>$request->rname,
+        'guard_name'=>'api'
+       ]);
+        return response()->json(['message'=>"Saved Success",'status'=>'success'], 200);
+      }catch(Exception $e)
+      {
+        Log::debug($e->getMessage());
+      }
     }
+
+    public function update_roles(Request $request)
+    {
+      try{
+       Role::query()->where('id',$request->id)->update([
+        'name'=>$request->urname
+       ]);
+        return response()->json(['message'=>"Saved Success",'status'=>'success'], 200);
+      }catch(Exception $e)
+      {
+        Log::debug($e->getMessage());
+      }
+    }
+
 
     public function test_db()
     {
